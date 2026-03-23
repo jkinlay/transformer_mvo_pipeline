@@ -1,0 +1,24 @@
+flowchart LR
+    A["<b>Data Layer</b>\nyfinance\n2015–2026\n25 assets"] --> B["<b>Factor Library</b>\nMomentum-20\nVolatility-20\nRSI-14"]
+    B --> C["<b>Dataset</b>\n60-day normalised\nprice windows\n→ 21-day return targets"]
+    C --> D["<b>Transformer Forecaster</b>\nLinear Projection → d_model=64\n2× Encoder Layers\nnhead=8, FFN=128\n→ 25-asset return vector\nSemi-annual retrain"]
+    B --> E["<b>Expanding-Window\nCovariance</b>\nLedoit-Wolf shrinkage\nRe-estimated monthly"]
+    D --> F1["<b>MVO — Transformer</b>\nMean-variance utility\nmax μᵀw − λ/2 wᵀΣw\nlong-only, 20% cap"]
+    E --> F1
+    E --> F2["<b>MVO — Flat</b>\nMinimum-variance\nno return forecasts\nlong-only, 20% cap"]
+    B --> F3["<b>Equal-Weight</b>\n1/25 per asset"]
+    F1 --> G["<b>Walk-Forward Engine</b>\nTrain: 2015–2019\nOOS: 2020–2026\nMonthly rebalancing\n95 OOS steps"]
+    F2 --> G
+    F3 --> G
+    G --> H["<b>Performance Analytics</b>\nSharpe · Calmar · Max DD\nMemmel JK test\nBootstrap CI\nAttribution decomposition"]
+
+    style A fill:#E3F2FD,stroke:#1565C0,color:#000
+    style B fill:#E8F5E9,stroke:#2E7D32,color:#000
+    style C fill:#FFF8E1,stroke:#F9A825,color:#000
+    style D fill:#FCE4EC,stroke:#C62828,color:#000
+    style E fill:#F3E5F5,stroke:#6A1B9A,color:#000
+    style F1 fill:#E1F5FE,stroke:#0277BD,color:#000
+    style F2 fill:#EDE7F6,stroke:#4527A0,color:#000
+    style F3 fill:#E8F5E9,stroke:#1B5E20,color:#000
+    style G fill:#E0F2F1,stroke:#00695C,color:#000
+    style H fill:#FBE9E7,stroke:#BF360C,color:#000
